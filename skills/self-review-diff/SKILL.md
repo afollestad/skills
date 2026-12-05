@@ -9,7 +9,7 @@ Fix clear low-risk findings unless the user requests an audit without edits. Ask
 
 ## Inspect
 
-Read applicable `AGENTS.md` guidance and inspect:
+Read applicable `AGENTS.md` guidance that is not already in context, and inspect:
 
 ```bash
 git status --short
@@ -35,6 +35,7 @@ Check:
 - Security, privacy, compatibility, and rollout safety.
 - Performance, stale code, duplication, readability, and oversized files.
 - Relevant test coverage, excessive (unnecessary) test coverage, lint, and documentation of non-obvious invariants.
+- Comments or `AGENTS.md` guidance that restate the code, or repeat a reason stated elsewhere.
 - UI accessibility: labels, roles, states, contrast, text scaling, focus, navigation, hit targets, and motion.
 - Durable workflow rules or pitfalls missing from `AGENTS.md`.
 
@@ -51,9 +52,13 @@ Choose concrete high-risk sequences rather than relying on a generic checklist:
 
 Use only scenarios relevant to the change. For suspected bugs, identify a concrete trigger and observable consequence, then try to refute the finding: confirm the trigger is reachable and not already guarded. Drop refuted findings rather than padding the report; label findings you can neither confirm nor refute as unverified. Prefer a deterministic reproduction through the actual entry point and consumers; helper-only assertions can miss broken wiring. Control event ordering with existing test seams rather than timing sleeps. After fixing a path, inspect sibling paths and callers affected by its changed semantics.
 
-Automatically fix scoped formatting or typos, small tests using existing helpers, obvious accessibility metadata, proven-unused private code, and comments explaining supported invariants.
+Automatically fix scoped formatting or typos, small tests using existing helpers, obvious accessibility metadata, proven-unused private code, comments explaining supported invariants, and comments that restate the code.
 
 Ask before changing behavior, contracts, persistence, generated code, rollout logic, UI interactions/layout, snapshots, test expectations/infrastructure, public documentation, or `AGENTS.md`. Also ask before broad refactors/formatters or removing dynamically referenced code. Report deferred findings with files, risks, and recommended fixes.
+
+## Reviewer Subagents
+
+When subagents run a pass, save the diff against the review baseline, plus the paths of untracked files, to a scratch file outside the repo, once per round. Give each reviewer that file and [`references/reviewer-brief.md`](references/reviewer-brief.md) by absolute path. Your own brief adds only the round's focus, what earlier rounds settled, and cautions specific to the project; never repeat the reference's standing rules or tell reviewers to read guidance files. Verify what they report before fixing it.
 
 ## Validate and Repeat
 
@@ -71,10 +76,6 @@ Follow the user's commit preference. Otherwise, after validation, amend the owni
 
 Require explicit direction to commit in detached `HEAD`, rewrite non-tip commits outside a stack, or perform complex rebases. Use `GIT_EDITOR=true` for rebase continuation. Do not push or run `gh stack push`, `submit`, or `sync` unless requested.
 
-For `gh stack`:
-
-- Use it only if `gh stack view --json` succeeds and includes the current branch in `branches[].name`; exit `2` means no tracked stack. Avoid interactive bare `view` and `modify`. Recover from exit `10` (unfinished modify session) with `gh stack modify --abort`.
-- Check out the owning branch, amend with `git commit --amend`, then run `gh stack rebase --upstack` from that branch to update descendants. With multiple remotes and no `remote.pushDefault`, pass the intended `--remote <name>`.
-- On rebase exit `3`, stage understood resolutions and run `gh stack rebase --continue`; `--abort` restores all branches. Report conflicts you cannot resolve confidently.
+In a `gh stack` (`gh stack view --json` succeeds and lists the current branch; exit `2` means none), check out the owning branch, amend, and run `gh stack rebase --upstack` from it. The `gh-stack` skill, when installed, has the commands, exit codes, and conflict recovery; otherwise read `gh stack <command> --help`. Report conflicts you cannot resolve confidently.
 
 Report scope/baseline, fixes, remaining findings, clean-pass count, validation run/reused/skipped, and commit/stack status. Say "No findings in the reviewed scope" when appropriate, and distinguish verified behavior from unexamined paths or residual validation gaps; a clean review is not proof of exhaustive correctness.
