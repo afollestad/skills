@@ -2,7 +2,7 @@
 name: self-review-diff
 description: Adversarially audit staged, unstaged, and untracked changes before a commit or PR, and fix clear low-risk issues. Use for local diff reviews, quality audits, or another pass over changes.
 argument-hint: "[optional focus area]"
-effort: xhigh
+effort: high
 ---
 
 Fix clear low-risk findings unless the user requests an audit without edits. Ask before higher-risk changes or new commits.
@@ -39,6 +39,8 @@ Check:
 
 When the change touches stateful, asynchronous, or external integrations, read [`references/contracts.md`](references/contracts.md) and trace those contracts.
 
+Fix realistic findings: ones a person could plausibly hit, plus cheap low-risk fixes. Drop contrived ones (inputs nobody writes, orderings no real caller produces) with a one-line reason in the report; a pass whose only findings are contrived is clean.
+
 For suspected bugs, identify a concrete trigger and observable consequence, then try to refute the finding: confirm the trigger is reachable and not already guarded. Drop refuted findings rather than padding the report; label findings you can neither confirm nor refute as unverified. Prefer a deterministic reproduction through the actual entry point and consumers; helper-only assertions can miss broken wiring. Control event ordering with existing test seams rather than timing sleeps. After fixing a path, inspect sibling paths and callers affected by its changed semantics.
 
 Automatically fix scoped formatting or typos, small tests using existing helpers, obvious accessibility metadata, proven-unused private code, comments explaining supported invariants, and comments that restate the code.
@@ -47,17 +49,17 @@ Ask before changing behavior, contracts, persistence, generated code, rollout lo
 
 ## Reviewer Subagents
 
-When subagents run a pass, save the diff against the review baseline, plus the paths of untracked files, to a scratch file outside the repo, once per round. Give each reviewer that file and [`references/reviewer-brief.md`](references/reviewer-brief.md) by absolute path, plus `references/contracts.md` when it applies. Your own brief adds only the round's focus, what earlier rounds settled, and cautions specific to the project; never repeat the reference's standing rules or tell reviewers to read guidance files. Launch every reviewer at `xhigh` reasoning effort (the nearest level, where the agent tool has no such one), whatever the session's own setting, in every round. Verify what they report before fixing it.
+When subagents run a pass, save the diff against the review baseline, plus the paths of untracked files, to a scratch file outside the repo, once per round. After the first round, also save the delta since the previous round's diff (snapshot each round's tree without touching the real index: `GIT_INDEX_FILE=<scratch>/index git add -A`, then the same prefix on `git write-tree`; the delta is `git diff <previous tree> <this tree>`), and have reviewers review the delta and the code it touches, opening the full diff only for context. Give each reviewer that file and [`references/reviewer-brief.md`](references/reviewer-brief.md) by absolute path, plus `references/contracts.md` when it applies. Your own brief adds only the round's focus, what earlier rounds settled, and cautions specific to the project; never repeat the reference's standing rules or tell reviewers to read guidance files. Launch every reviewer at `high` reasoning effort, whatever the session's own setting, in every round. Verify what they report before fixing it.
 
 ## Validate and Repeat
 
-Run the smallest relevant lint, tests, type checks, or snapshots. Reuse passing checks whose scope is unchanged; rerun failed, incomplete, or uncertain checks. Explain skipped checks. Leave fixes uncommitted after failed validation unless requested otherwise.
+Run the smallest relevant lint, tests, type checks, or snapshots: between rounds, only the suites covering what changed; the full suite once over the final changes, before committing. Reuse passing checks whose scope is unchanged; rerun failed, incomplete, or uncertain checks. Explain skipped checks. Leave fixes uncommitted after failed validation unless requested otherwise.
 
 Match validation evidence to the reviewed contracts. A passing suite or large test count does not establish coverage of an untested ordering or combined failure. Add focused regressions for confirmed behavioral defects within the user's authorized scope; do not multiply test cases for low-impact edits.
 
 Each pass, refresh the status and diff as in Inspect, and run the same diff commands with `--check`. Check untracked text with `git diff --no-index --check -- /dev/null "<file>"`; empty output is clean even with exit `1`. Validate binaries through normal artifact checks.
 
-Require two consecutive clean passes over the final changes. In the second pass, challenge the first pass's assumptions and trace the fixes through their consumers, including alternate failure ordering where relevant; repeating whitespace checks or rereading the same happy path is not another review. Reset after a fix; stop and report deferred or recurring issues.
+Require two consecutive clean passes over the final changes. In the second pass, challenge the first pass's assumptions and trace the fixes through their consumers, including alternate failure ordering where relevant; repeating whitespace checks or rereading the same happy path is not another review. A behavioral fix resets the count; a comment, documentation, or test-only edit does not. Stop and report deferred or recurring issues, and after six rounds without two clean passes, stop and ask the user how to proceed rather than starting a seventh.
 
 ## Commits
 
