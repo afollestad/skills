@@ -47,7 +47,7 @@ Ask before changing behavior, contracts, persistence, generated code, rollout lo
 
 ## Reviewer Subagents
 
-When subagents run a pass, save the diff against the review baseline, plus the paths of untracked files, to a scratch file outside the repo, once per round. Give each reviewer that file and [`references/reviewer-brief.md`](references/reviewer-brief.md) by absolute path, plus `references/contracts.md` when it applies. Your own brief adds only the round's focus, what earlier rounds settled, and cautions specific to the project; never repeat the reference's standing rules or tell reviewers to read guidance files. Launch every reviewer at the highest reasoning effort the agent tool offers, whatever the session's own setting, in every round. Verify what they report before fixing it.
+When subagents run a pass, save the diff against the review baseline, plus the paths of untracked files, to a scratch file outside the repo, once per round. Give each reviewer that file and [`references/reviewer-brief.md`](references/reviewer-brief.md) by absolute path, plus `references/contracts.md` when it applies. Your own brief adds only the round's focus, what earlier rounds settled, and cautions specific to the project; never repeat the reference's standing rules or tell reviewers to read guidance files. Launch every reviewer at `xhigh` reasoning effort (the nearest level, where the agent tool has no such one), whatever the session's own setting, in every round. Verify what they report before fixing it.
 
 ## Validate and Repeat
 
