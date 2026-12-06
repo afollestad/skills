@@ -16,7 +16,7 @@ Convert non-sRGB images to sRGB first, since browsers read untagged pixels as sR
 - Encode UI captures as lossless WebP, since lossy ringing shows around text: `cwebp -lossless -z 9 in.png -o images/<screen>-light.webp`.
 - Name them `<screen>-<light|dark>.webp`, with a prefix when one screen comes in several sizes. An image that doesn't change with the theme ships once.
 - Ship each as a `<picture>`: dark `<source type="image/webp" data-theme="dark" media="(prefers-color-scheme: dark)">`, light `<img>` fallback, with `width` and `height` set to the file's size.
-- Record how each image is made in `AGENTS.md`, so it can be regenerated.
+- Record how each image is made in `AGENTS.md`, or, when the product's own code makes it, where that recipe lives, so it can be regenerated.
 
 ## Link preview
 

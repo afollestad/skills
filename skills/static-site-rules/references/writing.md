@@ -15,4 +15,4 @@
 - Say why, in full sentences, in the present tense: the constraint, the browser behavior, or the coupling. "Both theme-color metas are media-scoped, so an override has to overwrite each of them."
 - Name the source of truth and what must change with it: "The icon's accent, 4.8:1 on white." "Don't forget to update the theme colors in scripts/dark-mode.js if --bg changes."
 - Warn in caps only to stop a plausible mistake ("Do NOT rename this to a generic 'back to top' name").
-- `AGENTS.md` opens with the domain as its title and a paragraph on how the branch publishes, then `Look`, `Theming`, and `Images` (`Screenshots`, `Icons`, `Link preview`). It records every regeneration recipe and coupling, and changes in the same commit as the code it describes. `CLAUDE.md` is a symlink to it.
+- `AGENTS.md` opens with the domain as its title and a paragraph on how the branch publishes, then `Look`, `Theming`, and `Images` (`Screenshots`, `Icons`, `Link preview`). It records every coupling and each image's regeneration recipe, or where that recipe lives, and changes in the same commit as the code it describes. `CLAUDE.md` is a symlink to it.
