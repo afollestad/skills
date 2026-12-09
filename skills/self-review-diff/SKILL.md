@@ -26,7 +26,7 @@ Establish the review baseline. If the requested feature is already committed, in
 
 ## Audit and Fix
 
-Review as an adversary, not the author. Assume the change is broken until you fail to break it. Distrust commit messages, comments, names, passing tests, and your own memory of intent; judge what the code actually does. For each changed unit, try to construct inputs, states, or orderings that make it fail.
+Review as an adversary, not the author. Assume the change is broken until you fail to break it. Distrust commit messages, comments, names, passing tests, and your own memory of intent; judge what the code actually does. For each changed unit, try to construct inputs, states, or orderings that its real callers, users, or environment can produce and that make it fail.
 
 Check:
 
@@ -39,9 +39,9 @@ Check:
 
 When the change touches stateful, asynchronous, or external integrations, read [`references/contracts.md`](references/contracts.md) and trace those contracts.
 
-Fix realistic findings: ones a person could plausibly hit, plus cheap low-risk fixes. Drop contrived ones (inputs nobody writes, orderings no real caller produces) with a one-line reason in the report; a pass whose only findings are contrived is clean.
+Fix only realistic findings: ones a real caller, user, or environment triggers through the code as it ships. A finding is contrived when its trigger needs input no caller sends, a state or ordering the code never reaches, stacked independent failures the change isn't meant to survive, a hypothetical future caller, or misuse that types, validation, or another layer already prevents. If you can't name the realistic path that reaches it, it's contrived. Contrived findings get no fix, guard, test, or comment, however cheap: each adds code to maintain for a failure nobody will see. List each in one line under "Dropped as contrived"; a pass whose only findings are contrived is clean.
 
-For suspected bugs, identify a concrete trigger and observable consequence, then try to refute the finding: confirm the trigger is reachable and not already guarded. Drop refuted findings rather than padding the report; label findings you can neither confirm nor refute as unverified. Prefer a deterministic reproduction through the actual entry point and consumers; helper-only assertions can miss broken wiring. Control event ordering with existing test seams rather than timing sleeps. After fixing a path, inspect sibling paths and callers affected by its changed semantics.
+For suspected bugs, identify a concrete trigger and observable consequence, then try to refute the finding: confirm a real caller reaches the trigger and nothing upstream guards it. Drop refuted findings rather than padding the report; label findings you can neither confirm nor refute as unverified. Prefer a deterministic reproduction through the actual entry point and consumers; helper-only assertions can miss broken wiring. Control event ordering with existing test seams rather than timing sleeps. After fixing a path, inspect sibling paths and callers affected by its changed semantics.
 
 Automatically fix scoped formatting or typos, small tests using existing helpers, obvious accessibility metadata, proven-unused private code, comments explaining supported invariants, and comments that restate the code.
 
@@ -49,7 +49,7 @@ Ask before changing behavior, contracts, persistence, generated code, rollout lo
 
 ## Reviewer Subagents
 
-When subagents run a pass, save the diff against the review baseline, plus the paths of untracked files, to a scratch file outside the repo, once per round. After the first round, also save the delta since the previous round's diff (snapshot each round's tree without touching the real index: `GIT_INDEX_FILE=<scratch>/index git add -A`, then the same prefix on `git write-tree`; the delta is `git diff <previous tree> <this tree>`), and have reviewers review the delta and the code it touches, opening the full diff only for context. Give each reviewer that file and [`references/reviewer-brief.md`](references/reviewer-brief.md) by absolute path, plus `references/contracts.md` when it applies. Your own brief adds only the round's focus, what earlier rounds settled, and cautions specific to the project; never repeat the reference's standing rules or tell reviewers to read guidance files. Launch every reviewer at `high` reasoning effort, whatever the session's own setting, in every round. Verify what they report before fixing it.
+When subagents run a pass, save the diff against the review baseline, plus the paths of untracked files, to a scratch file outside the repo, once per round. After the first round, also save the delta since the previous round's diff (snapshot each round's tree without touching the real index: `GIT_INDEX_FILE=<scratch>/index git add -A`, then the same prefix on `git write-tree`; the delta is `git diff <previous tree> <this tree>`), and have reviewers review the delta and the code it touches, opening the full diff only for context. Give each reviewer that file and [`references/reviewer-brief.md`](references/reviewer-brief.md) by absolute path, plus `references/contracts.md` when it applies. Your own brief adds only the round's focus, what earlier rounds settled, and cautions specific to the project; never repeat the reference's standing rules or tell reviewers to read guidance files. Launch every reviewer at `high` reasoning effort, whatever the session's own setting, in every round. Verify what they report, and drop what's contrived, before fixing it.
 
 ## Validate and Repeat
 
