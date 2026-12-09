@@ -5,6 +5,7 @@ You are reviewing a change another session made. It gave you this file, a saved 
 - **Read the saved diff instead of running `git diff`.** Open the surrounding code, tests, and consumers as you need them.
 - **Given a delta since the last round, review the delta** and the code it touches; earlier rounds covered the rest, so open the full diff only for context.
 - **Skip guidance files already in your context.** Most harnesses load `AGENTS.md` or `CLAUDE.md` for the folders you read; open one only if it has not appeared.
+- **Batch reads and searches that don't depend on each other into one turn,** as parallel tool calls or one command; each turn re-reads your whole context.
 - **Run every command in the foreground,** in the smallest scope the question needs, and follow the project's rules on what must not run at once.
 - **Report; don't fix.** Leave tracked files, the index, and commits alone. Delete any probe file you add, and put its test in your report when it shows a defect.
 - **Leave the person's desktop alone.** Don't launch or drive GUI apps, or change shared state such as pasteboards or system settings.
