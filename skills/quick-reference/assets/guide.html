@@ -47,9 +47,19 @@ li { padding-left: .3em }
 li + li { margin-top: .75em }
 .pair { display: grid; grid-template-columns: 34% 1fr; gap: 5%; align-items: center; margin: 1.3em 0 }
 .pair h3:first-child { margin-top: 0 }
-.pair > * { min-width: 0 }
+.pair > *, .options > * { min-width: 0 }
+.pair + .pair { margin-top: 0; border-top: 1px solid var(--rule); padding-top: 1.3em }
+.options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5%; margin: 1em 0 }
+.options > * > :first-child { margin-top: 0 }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5em), 1fr)); text-align: center }
+.facts > div { padding: .45em .15em; border-block: 1px solid var(--rule) }
+.facts dd { margin: 0; color: var(--accent); font-weight: 700 }
+.facts, table { margin: 1em 0; font-variant-numeric: tabular-nums }
+table { width: 100%; border-collapse: collapse; text-align: left }
+th, td { vertical-align: top; padding: .6em .5em .6em 0; border-bottom: 1px solid var(--rule) }
+thead th { color: var(--muted); font-size: .9em }
 aside { border-left: 3px solid var(--accent); background: var(--wash); padding: .8em 1em; margin: 1.25em 0 }
-aside strong::before { content: "⚠ "; font-family: sans-serif }
+aside > strong:first-child::before, aside > p:first-child > strong:first-child::before { content: "⚠ "; font-family: sans-serif }
 figure { text-align: center }
 figcaption { font-size: .89em; color: var(--muted); margin-top: .5em }
 .art, .art > * { display: block; width: 100%; height: auto }
@@ -83,7 +93,7 @@ dialog::backdrop { background: #182736b3 }
   body { font-size: 1rem }
   nav { width: 96% }
   section { padding: 36px 0 44px }
-  .pair { grid-template-columns: 1fr; gap: 1em }
+  .pair, .options { grid-template-columns: 1fr; gap: 1em }
   .pair figure { width: min(100%, 360px); margin: auto }
 }
 @page { size: letter; margin: 0 }
@@ -111,7 +121,7 @@ dialog::backdrop { background: #182736b3 }
   footer span:last-child { white-space: nowrap }
   .page-ref { display: inline }
   .art:hover { background: transparent !important }
-  aside, figure, li, .pair { break-inside: avoid }
+  aside, figure, li, tr, .pair, .options, .facts { break-inside: avoid }
 }
 </style>
 </head>

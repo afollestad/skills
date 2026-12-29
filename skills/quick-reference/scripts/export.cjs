@@ -1,4 +1,5 @@
 const fs = require('node:fs');
+const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 function launch() {
@@ -30,6 +31,45 @@ function checkContent() {
   return issues;
 }
 
+function checkStyle(template) {
+  const issues = [];
+  const sample = new DOMParser().parseFromString(template, 'text/html');
+  const styles = document.querySelectorAll('style, link[rel~="stylesheet"]');
+  const expected = sample.querySelector('style').textContent.trim();
+  if (styles.length !== 1 || styles[0].textContent.trim() !== expected || styles[0].media) {
+    issues.push('Restore the single original stylesheet from assets/guide.html');
+  }
+  for (const element of document.querySelectorAll('[style]')) {
+    if (element.closest('svg')) continue;
+    // The toolbar measures its own height on resize.
+    if (element === document.documentElement && [...element.style].every(key => key === '--bar')) continue;
+    issues.push('Remove inline styling from ' + element.tagName.toLowerCase());
+  }
+  if (!document.querySelector('#tools nav #topic') || !document.querySelector('dialog #view')) {
+    issues.push('Restore the template toolbar and illustration dialog');
+  }
+  function firstContent(element) {
+    return [...element.childNodes].find(node =>
+      node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+    );
+  }
+  for (const warning of document.querySelectorAll('main aside')) {
+    const first = firstContent(warning);
+    const label = first?.nodeName === 'P' ? firstContent(first) : first;
+    if (label?.nodeName !== 'STRONG' || !label.textContent.trim()) {
+      issues.push('Start each warning with a strong label');
+    }
+  }
+  document.querySelectorAll('main > section').forEach((section, index) => {
+    const heading = index === 0 ? 'h1' : 'h2:not(.task)';
+    if (!section.querySelector(':scope > .running:first-child + p.label + ' + heading) ||
+        !section.querySelector(':scope > footer:last-child')) {
+      issues.push('Restore the running header, label, ' + heading + ' and footer in ' + section.id);
+    }
+  });
+  return issues;
+}
+
 function checkPrint() {
   const probe = document.createElement('div');
   probe.style.height = 'var(--page-height)';
@@ -42,13 +82,17 @@ function checkPrint() {
   });
 }
 
-async function exportGuide(browser, source, output) {
+async function exportGuide(browser, source, output, customStyle) {
   const page = await browser.newPage({ offline: true });
   const issues = [];
   page.on('pageerror', error => issues.push(error.message));
   await page.goto(pathToFileURL(source).href);
   await page.evaluate(() => document.fonts.ready.then(() => true));
   issues.push(...await page.evaluate(checkContent));
+  if (!customStyle) {
+    const template = fs.readFileSync(path.join(__dirname, '../assets/guide.html'), 'utf8');
+    issues.push(...await page.evaluate(checkStyle, template));
+  }
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) {
@@ -64,13 +108,14 @@ async function exportGuide(browser, source, output) {
 }
 
 async function main() {
-  const [source, output] = process.argv.slice(2);
-  if (!/\.html?$/i.test(source) || !/\.pdf$/i.test(output)) {
-    throw new Error('Usage: node export.cjs Guide.html Guide.pdf');
+  const [source, output, ...options] = process.argv.slice(2);
+  if (!/\.html?$/i.test(source) || !/\.pdf$/i.test(output) ||
+      options.length > 1 || (options.length && options[0] !== '--custom-style')) {
+    throw new Error('Usage: node export.cjs Guide.html Guide.pdf [--custom-style]');
   }
   const browser = await launch();
   try {
-    await exportGuide(browser, source, output);
+    await exportGuide(browser, source, output, options.includes('--custom-style'));
   } finally {
     await browser.close();
   }
