@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arc desk lamp</title>
+<style>
+:root {
+  --ink: #182736;
+  --muted: #45586a;
+  --accent: #165f9e;
+  --wash: #edf5fc;
+  --rule: #cbd6e0;
+  --paper: white;
+  --bar: 4rem;
+  --page-height: 11in;
+  --page-width: 8.5in;
+  --column: min(89%, 880px);
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font: 1.0625rem/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+main, nav { width: var(--column); margin: auto }
+section { padding: 54px 0 64px; scroll-margin-top: var(--bar) }
+:where(a, button, select, [tabindex]):focus { scroll-margin-top: var(--bar) }
+@media screen { section:last-child { min-height: calc(100vh - var(--bar)) } }
+section + section { border-top: 1px solid var(--rule) }
+h1, h2, h3, p, ol, figure { margin: 0 }
+h1, section > h2:not(.task) { font-weight: 650; line-height: 1.06; letter-spacing: -.045em; margin: .16em 0 .45em }
+h1 { font-size: clamp(2.5rem, 6.6vw, 4.875rem) }
+h2 { font-size: clamp(2rem, 5vw, 3.5rem) }
+.task, h3 { font-size: 1.56rem; letter-spacing: -.025em; margin: 1em 0 .35em; line-height: 1.15 }
+p + p { margin-top: .6em }
+a, .label, li::marker { color: var(--accent); font-weight: 700 }
+.label, .running, footer {
+  font: 600 .72rem/1.4 SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+ol { padding-left: 1.65em }
+li { padding-left: .3em }
+li + li { margin-top: .75em }
+.pair { display: grid; grid-template-columns: 34% 1fr; gap: 5%; align-items: center; margin: 1.3em 0 }
+.pair h3:first-child { margin-top: 0 }
+.pair > * { min-width: 0 }
+aside { border-left: 3px solid var(--accent); background: var(--wash); padding: .8em 1em; margin: 1.25em 0 }
+aside strong::before { content: "⚠ "; font-family: sans-serif }
+figure { text-align: center }
+figcaption { font-size: .89em; color: var(--muted); margin-top: .5em }
+.art, .art > * { display: block; width: 100%; height: auto }
+.art { padding: 0; border: 0; background: transparent; cursor: zoom-in }
+.running, footer, .page-ref { display: none }
+#tools { position: sticky; top: 0; z-index: 1; background: white; border-bottom: 1px solid var(--rule) }
+nav, .controls { display: flex; gap: 6px; align-items: center; padding: 9px 0 }
+nav > *, .controls button {
+  min-height: 44px;
+  min-width: 44px;
+  line-height: 1.2;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: .93rem;
+  color: var(--accent);
+  border: 1px solid var(--rule);
+  background: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+nav select { flex: 1; padding: 0 8px; color: var(--ink); text-overflow: ellipsis }
+button:disabled { color: var(--muted); opacity: .45; cursor: default }
+button:not(:disabled):hover, select:hover { background: var(--wash) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+dialog { padding: 0; border: none; width: 94vw; max-height: 94dvh; color: inherit }
+dialog::backdrop { background: #182736b3 }
+.controls { justify-content: center; flex-wrap: wrap; border-bottom: 1px solid var(--rule) }
+#view { overflow: auto; max-height: 74dvh; background: white }
+#view img { display: block; margin: auto }
+@media screen and (max-width: 860px) {
+  body { font-size: 1rem }
+  nav { width: 96% }
+  section { padding: 36px 0 44px }
+  .pair { grid-template-columns: 1fr; gap: 1em }
+  .pair figure { width: min(100%, 360px); margin: auto }
+}
+@page { size: letter; margin: 0 }
+@media print {
+  body { font-size: 11.5pt; line-height: 1.37; print-color-adjust: exact }
+  #tools, dialog, dialog::backdrop { display: none !important }
+  main { width: var(--page-width) }
+  section {
+    min-height: var(--page-height);
+    display: flex;
+    flex-direction: column;
+    padding: .46in .65in .45in;
+    break-after: page;
+  }
+  section > * { flex: none }
+  section:last-child { break-after: auto }
+  section + section { border: none }
+  h1 { font-size: 50pt }
+  h2 { font-size: 36pt }
+  .task, h3 { font-size: 18pt }
+  .running, footer, .label { font-size: 8.5pt }
+  .running, footer { display: flex; justify-content: space-between; gap: 1em; color: var(--muted) }
+  .running { padding-bottom: 9pt; border-bottom: 1px solid var(--rule); margin-bottom: 21pt }
+  footer { margin-top: auto; padding-top: 15pt }
+  footer span:last-child { white-space: nowrap }
+  .page-ref { display: inline }
+  .art:hover { background: transparent !important }
+  aside, figure, li, .pair { break-inside: avoid }
+}
+</style>
+</head>
+<body>
+<div id="tools">
+  <nav aria-label="Quick reference">
+    <button id="previous" aria-label="Previous topic">←</button>
+    <select id="topic" aria-label="Jump to topic"></select>
+    <button id="next" aria-label="Next topic">→</button>
+    <button id="print">Print</button>
+  </nav>
+</div>
+<main>
+  <section id="parts" data-label="Parts">
+    <p class="label">Identification</p>
+    <h1>Arc desk lamp</h1>
+    <p>The head tilts at the hinge. The dial on the base controls brightness.</p>
+    <figure>
+      <button class="art">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 315" role="img" aria-label="Side view with the hinge at the top of the stem and the dial on the right of the base">
+          <g fill="#edf5fc" stroke="#182736" stroke-width="2.5" stroke-linejoin="round">
+            <rect x="225" y="67" width="12" height="198"/>
+            <path d="M230 60h155q24 0 26 21H230Z"/>
+            <rect x="160" y="260" width="187" height="19" rx="6"/>
+            <circle cx="231" cy="71" r="15" fill="white"/>
+            <circle cx="231" cy="71" r="5" fill="#165f9e"/>
+            <rect x="295" y="249" width="27" height="11" rx="3" fill="#165f9e"/>
+          </g>
+          <path d="M110 71H215 M405 71H460 M310 248V205H402" fill="none" stroke="#45586a" stroke-width="1.4"/>
+          <g font-family="Helvetica, Arial, sans-serif" font-size="24" font-weight="bold" fill="#182736">
+            <text x="35" y="79">Hinge</text>
+            <text x="469" y="79">Head</text>
+            <text x="410" y="213">Dial</text>
+          </g>
+        </svg>
+      </button>
+      <figcaption>Side view</figcaption>
+    </figure>
+    <h2 class="task">Before use</h2>
+    <p>Set the base on a flat surface. <a href="#tilt">Adjust the angle</a> before turning on the lamp.</p>
+  </section>
+  <section id="tilt" data-label="Adjust the angle">
+    <p class="label">Positioning</p>
+    <h2>Adjust the angle</h2>
+    <aside><strong>Pinch point.</strong> Keep fingers clear of the hinge as the head moves.</aside>
+    <div class="pair">
+      <figure>
+        <button class="art">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 200" role="img" aria-label="The free end tilts downward from the dashed horizontal position">
+            <g fill="#edf5fc" stroke="#182736" stroke-width="2.5" stroke-linejoin="round">
+              <path d="M24 45V177H36V45Z"/>
+              <path d="M30 34H161Q185 34 187 55H30Z" fill="none" stroke="#45586a" stroke-dasharray="5 5"/>
+              <path d="M30 34H161Q185 34 187 55H30Z" transform="rotate(35 30 45)"/>
+              <circle cx="30" cy="45" r="15" fill="white"/>
+              <circle cx="30" cy="45" r="5" fill="#165f9e"/>
+            </g>
+            <path d="M185 64Q182 86 166 107M164 93L165 109L181 105" fill="none" stroke="#165f9e" stroke-width="4"/>
+          </svg>
+        </button>
+        <figcaption>Lowering the head</figcaption>
+      </figure>
+      <ol>
+        <li>Hold the base steady.</li>
+        <li>Grip the free end of the head. Tilt it down toward the work surface.</li>
+        <li>Release the head. Check that it holds its angle.</li>
+      </ol>
+    </div>
+    <h3>If the head slips</h3>
+    <p>Stop using the lamp and arrange service.</p>
+  </section>
+</main>
+<dialog aria-label="Enlarged illustration">
+  <div class="controls">
+    <button id="less" aria-label="Zoom out">−</button>
+    <button id="more" aria-label="Zoom in">+</button>
+    <button id="close" autofocus>Close</button>
+  </div>
+  <div id="view" tabindex="0" role="region" aria-label="Scrollable illustration"><img alt=""></div>
+</dialog>
+<script>
+const find = selector => document.querySelector(selector);
+const pages = Array.from(document.querySelectorAll('main > section'));
+const number = n => String(n).padStart(2, '0');
+const topic = find('#topic');
+function runningLine(tag, left, right) {
+  const line = document.createElement(tag);
+  for (const text of [left, right]) {
+    const span = document.createElement('span');
+    span.textContent = text;
+    line.append(span);
+  }
+  line.setAttribute('aria-hidden', 'true');
+  return line;
+}
+pages.forEach((page, i) => {
+  page.tabIndex = -1;
+  const label = number(i + 1) + '  ' + page.dataset.label;
+  topic.add(new Option(label, page.id));
+  const header = runningLine('div', 'Quick reference', label);
+  header.className = 'running';
+  page.prepend(header);
+  page.append(runningLine('footer', document.title, number(i + 1) + ' / ' + number(pages.length)));
+});
+for (const link of document.querySelectorAll('main a[href^="#"]')) {
+  const i = pages.findIndex(page => page.id === link.hash.slice(1));
+  if (i < 0) continue;
+  const ref = document.createElement('span');
+  ref.className = 'page-ref';
+  ref.textContent = ' (p. ' + (i + 1) + ')';
+  link.append(ref);
+}
+
+const tools = find('#tools');
+function track() {
+  const edge = tools.offsetHeight + 2;
+  const last = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+  const index = last && scrollY > 0 ? pages.length - 1 : pages.reduce((current, page, i) =>
+    page.getBoundingClientRect().top <= edge ? i : current, 0);
+  topic.selectedIndex = index;
+  find('#previous').disabled = index === 0;
+  find('#next').disabled = index === pages.length - 1;
+}
+function resize() {
+  document.documentElement.style.setProperty('--bar', tools.offsetHeight + 'px');
+  track();
+}
+function jump(index) {
+  const page = pages[index];
+  if (location.hash === '#' + page.id) { page.scrollIntoView(); page.focus(); }
+  else location.hash = page.id;
+}
+topic.onchange = () => jump(topic.selectedIndex);
+find('#previous').onclick = () => jump(topic.selectedIndex - 1);
+find('#next').onclick = () => jump(topic.selectedIndex + 1);
+find('#print').onclick = () => window.print();
+window.addEventListener('scroll', track, {passive: true});
+window.addEventListener('resize', resize);
+window.addEventListener('load', resize);
+resize();
+
+const dialog = find('dialog');
+const view = find('#view');
+const image = find('#view img');
+let scale;
+function zoom(value) {
+  scale = value;
+  image.style.width = scale * 100 + '%';
+  find('#less').disabled = scale === 1;
+  find('#more').disabled = scale === 4;
+}
+find('#more').onclick = () => zoom(scale + 1);
+find('#less').onclick = () => zoom(scale - 1);
+find('#close').onclick = () => dialog.close();
+for (const button of document.querySelectorAll('button.art')) {
+  const art = button.firstElementChild;
+  const label = art.getAttribute('aria-label') || art.alt;
+  button.setAttribute('aria-label', 'Enlarge illustration. ' + label);
+  button.onclick = () => {
+    image.alt = label;
+    image.src = art instanceof HTMLImageElement ? art.src :
+      'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(art));
+    zoom(1);
+    dialog.showModal();
+    view.scrollTo(0, 0);
+  };
+}
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ They are not specific to any company or repository.
 # Available Skills
 
 - [`address-pr-feedback`](skills/address-pr-feedback/SKILL.md): Address, fix, respond to, or resolve GitHub pull request feedback.
+- [`quick-reference`](skills/quick-reference/SKILL.md): Turn manuals and screenshots into concise illustrated guides for print and offline browsing.
 - [`review-pr`](skills/review-pr/SKILL.md): Review a PR and submit suggestions as comments, along with an optional approval/request for changes.
 - [`self-review-diff`](skills/self-review-diff/SKILL.md): Self-review the current uncommitted Git diff or other uncommitted local Git changes before a commit or pull request.
 - [`session-handoff`](skills/session-handoff/SKILL.md): Produce a prompt, summary, or context package intended as input for a future AI session.
