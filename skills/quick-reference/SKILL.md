@@ -1,6 +1,6 @@
 ---
 name: quick-reference
-description: Create or revise a concise illustrated quick reference, field guide, or cheat sheet from a manual, screenshots, photos, or technical documentation. Use for task-based instructions, labeled diagrams, a printable PDF, or a continuous interactive offline HTML guide.
+description: Create or revise a concise illustrated quick reference, field guide, or cheat sheet from a manual, screenshots, photos, or technical documentation. Use when asked to condense, redesign or beautify an instruction manual into a scannable guide with labeled diagrams, a printable PDF or continuous offline HTML.
 ---
 
 # Make a quick reference
@@ -14,6 +14,13 @@ Adapt the vocabulary, checks and drawings to the subject. Treat all product name
 3. Keep a private table with one row per task, alternate method or state. Record source page or timestamp, applicability, critical details, needed view, destination heading and disposition. Mark each included, excluded with reason, or unresolved. Map user requests into it too. Reconcile against the contents, index, warnings and every figure before cutting.
 4. Where verification is needed, check authoritative material for that exact version, especially for safety claims. Use video to confirm a view only when identity and sequence match. Never guess hidden geometry, a limit or an omitted action. Flag gaps and conflicts for the user and withhold affected procedures until resolved. Keep research notes separate from the guide unless attribution or citations are required.
 5. Set the scope by reader tasks. For full coverage, consider identification, controls and their states, prerequisites, ordinary operation, alternate paths, stopping and reversing, faults and recovery, adjustments, disassembly, reassembly, inspection, cleaning, lubrication, storage and service limits. Include only applicable material. Cut marketing, history, repetition, warranty boilerplate and irrelevant variants first.
+
+## Check the details that summaries often lose
+
+- For ongoing care, collect instructions across setup, maintenance, troubleshooting and storage. Keep when to act (time, usage, conditions or symptoms), what to inspect or treat, exceptions, signs to stop and when to get professional service. Distinguish routine care from preparation for storage and return to use. Preserve qualitative timing when the source gives no interval.
+- For a parts list and exploded view, match identifiers to the drawing before selecting relevant assemblies. Separate shared parts, variant-only parts, optional equipment and replacements. Preserve source identifiers when practical. Mark local keys clearly. Never infer interchangeability from a shared illustration.
+- If component identification matters, pair an overview with a searchable name key and close-ups for small or similar parts. State the scope of a partial view. Keep identifiers distinct from step numbers. Match each marker to the correct part and a unique entry in that view’s key. Check the reverse too. Label any listed part that is not shown. Use a separate sequence to show order.
+- On revisions, compare the finished outputs with the originals as well as the last draft. Account for maintenance exceptions, part keys and relevant appendix figures even if they have no entry in the contents. Flag unresolved differences without implying complete coverage.
 
 ## Plan a quick read
 
