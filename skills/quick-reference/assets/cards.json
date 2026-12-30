@@ -1,0 +1,12 @@
+{
+  "title": "Arc desk lamp",
+  "cards": [
+    {
+      "title": "Set the light angle",
+      "warning": "Switch off and let the shade cool.",
+      "alt": "Side view of the lamp with its pivot marked above the shade.",
+      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 142' stroke='#182736' stroke-width='3' fill='#edf5fc' stroke-linejoin='round'><path d='M15 130h82l-8-10H23zM51 120V37h90v9H60v74zM116 51h47l18 36H98z'/><circle cx='140' cy='42' r='8' fill='#165f9e'/><path d='M113 20l20 17' stroke='#165f9e'/><text x='63' y='19' font-family='Helvetica,Arial' font-size='17' stroke='none' fill='#182736'>Pivot</text></svg>",
+      "steps": ["Hold the base steady.", "Tilt the shade at the pivot.", "Check that the arm stays in place."]
+    }
+  ]
+}

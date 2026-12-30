@@ -1,4 +1,4 @@
-const { PDFDocument, PDFHexString, PDFName, PDFNumber } = require(
+const { Duplex, PDFDocument, PDFHexString, PDFName, PDFNumber, PrintScaling } = require(
   require.resolve('pdf-lib', { paths: [process.cwd(), __dirname] })
 );
 
@@ -48,7 +48,7 @@ function linkChildren(parent, children, expanded = false) {
   });
 }
 
-async function withContents(bytes, sections) {
+async function withContents(bytes, sections, { cutSheets = false } = {}) {
   const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
   if (pdf.getPageCount() !== sections.length) throw new Error('Expected one PDF page per topic');
   const ref = pdf.catalog.get(key('Outlines'));
@@ -65,6 +65,11 @@ async function withContents(bytes, sections) {
   linkChildren(root, topics, true);
   pdf.catalog.set(key('Outlines'), root.ref);
   pdf.catalog.set(key('PageMode'), key('UseNone'));
+  if (cutSheets) {
+    const preferences = pdf.catalog.getOrCreateViewerPreferences();
+    preferences.setPrintScaling(PrintScaling.None);
+    preferences.setDuplex(Duplex.Simplex);
+  }
   return pdf.save();
 }
 
