@@ -7,7 +7,7 @@ description: Create, revise or audit a concise illustrated quick reference, fiel
 
 Adapt the vocabulary, checks and drawings to the subject. Treat all product names and sample tasks as replaceable. **Default to one searchable, printable PDF.** Generate a standalone offline HTML file only when the user explicitly requests HTML. Honor HTML-only requests. When both formats are requested, use one source and matching basenames. Apply this default to revisions too. Leave existing HTML untouched unless requested.
 
-For an audit, inventory the originals, validate accuracy and completeness, and review the existing files in place. Skip all authoring, repair and export instructions unless changes are requested. Keep any comparison renders in scratch space. Report missing requested formats or version mismatches.
+For an audit, inventory the originals, validate accuracy and completeness, and run the mandatory independent review on the existing files in place. Skip all authoring, repair and export instructions unless changes are requested. Keep any comparison renders in scratch space. Report missing requested formats or version mismatches.
 
 ## Inventory the source and agree on scope
 
@@ -82,7 +82,18 @@ Run a separate source check before delivery and on audits. Successful export, ag
 5. **Challenge every exclusion.** Would restoring it change a decision, prevent an error, supply a missing tool or make a state or transition recognizable? Restore such in-scope items. Record why each remaining exclusion is irrelevant, redundant, outside scope or intentionally referred for service. Never count a referral as coverage of the omitted procedure.
 6. **Verify the delivered versions.** Compare each final artifact with the checked material and any previous version. Recheck affected paths, illustrations and cross-references in every format after changes. Before delivery, account for every user request and checklist item. Fix gaps and repeat the check. If an issue cannot be resolved, identify the affected task and limit the completion claim. Report accuracy and coverage separately, with evidence for discrepancies and limits on what was checked. Distinguish documentary review from physical testing.
 
+## Require independent review
+
+Before delivering any new or revised guide or finalizing an audit, the lead must complete the checks above **and** obtain a separate review of each guide. Only the lead delegates. An assigned reviewer reports back without editing files or launching another review.
+
+- Start a fresh reviewer subagent without the author’s conversation or conclusions. Give it this skill, the agreed scope and constraints, original sources and corrections in priority order, and the exact rendered files for every requested format. For revisions include the previous guide and last draft when available for regression checks. Withhold the author’s checklist and expected findings until it returns its own assessment.
+- Require the reviewer to apply the accuracy and completeness checks in both directions and inspect every rendered page or screen, including illustrations. Have it name the versions and formats checked, cite source and output locations for each issue, and report coverage, accuracy and any unverified areas separately. A second pass by the author or an export check cannot substitute.
+- Wait for the review. Reconcile findings against the evidence. For audits, report confirmed gaps and uncertainties without changing the files. For creation or revision, fix confirmed defects in the shared source, regenerate affected formats and repeat independent review on the new files. Prior reviews apply only to unchanged outputs. Deliver only the reviewed versions.
+- If review is unavailable or incomplete, or a material defect blocks release, report the blocker and affected scope. Keep drafts provisional and existing deliverables intact. Never mark an incomplete review as passed. Include the review outcome and remaining limits in the handoff.
+
 ## Export and review
+
+For creation and revision, stage every candidate format outside the delivery folder, including re-exports. Only after the required checks and independent review succeed, copy the reviewed files into place unchanged and verify they match. Never export directly over a delivered file.
 
 - **PDF only (default).** Run `node /path/to/quick-reference/scripts/export.cjs - Guide.pdf` with the completed template on standard input, or pass an existing source file in place of `-` for an unchanged re-export. Use a directory with `playwright` and `pdf-lib` available or set `NODE_PATH`.
 - **HTML requested.** Save one self-contained HTML file. If PDF is requested too, run `node /path/to/quick-reference/scripts/export.cjs Guide.html Guide.pdf`. Skip PDF export and PDF checks for HTML only.
@@ -92,6 +103,6 @@ For PDF export, use Playwright’s managed headless Chromium. If unavailable, us
 
 - Check the rendered PDF page count against sections, extract text and verify headings, numbers, units, links and bookmarks. Render and inspect **every** page, including grayscale. Look for collisions, awkward gaps, split steps, orphaned warnings, faint lines and tiny labels. During revisions, rebalance and export again as needed.
 - For requested HTML, open it offline on phone, tablet and desktop widths. Test large text, keyboard navigation, jump links, current topic, first and last sections, print, figure zoom, panning, Escape and focus return. Check that zoom is optional, with no horizontal page scroll or hidden content.
-- Run the accuracy and completeness checks above on the finished files. Confirm each requested task is findable by its likely search phrase. Fix confirmed errors in the shared source when revising, then regenerate and recheck.
+- Run the accuracy and completeness checks and mandatory independent review on the finished files. Confirm each requested task is findable by its likely search phrase. Fix confirmed errors in the shared source when revising, then regenerate and recheck.
 - Compare the opening page and a procedure with the template in each requested format. Check heading hierarchy, warning treatment, illustration scale, spacing and folios side by side. Review the figures as a set, then in sequence. On the printed sheet for PDF or at phone width without zoom for HTML, locate each named control, tell similar states apart, trace each transition and identify the completed result. Check reverse steps separately. Reconcile every planned view against the final pages. During revisions, redraw or enlarge unclear figures. Disclose outstanding gaps.
 - For audits, lead with findings and page references. For new or revised guides, deliver links to the requested files. Name material exclusions or substitutions proactively along with any assumptions, unresolved coverage or unverified checks. Omit routine boilerplate cuts from the handoff. Keep private sources, review images, logs and working notes out of the deliverables.
