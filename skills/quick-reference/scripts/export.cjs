@@ -86,7 +86,8 @@ async function exportGuide(browser, source, output, customStyle) {
   const page = await browser.newPage({ offline: true });
   const issues = [];
   page.on('pageerror', error => issues.push(error.message));
-  await page.goto(pathToFileURL(source).href);
+  if (source === '-') await page.setContent(fs.readFileSync(0, 'utf8'));
+  else await page.goto(pathToFileURL(source).href);
   await page.evaluate(() => document.fonts.ready.then(() => true));
   issues.push(...await page.evaluate(checkContent));
   if (!customStyle) {
@@ -103,15 +104,23 @@ async function exportGuide(browser, source, output, customStyle) {
   issues.push(...await page.evaluate(checkPrint));
   if (issues.length) throw new Error([...new Set(issues)].join('\n'));
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
-  fs.writeFileSync(output, pdf);
-  console.log('Exported ' + await page.locator('main > section').count() + ' topics to ' + output);
+  const topics = await page.locator('main > section').evaluateAll(sections => sections.map(section => {
+    const heading = section.querySelector('h1, h2, h3, h4, h5, h6, [role="heading"]');
+    const hasTitle = heading?.matches('h1, h2:not(.task), [aria-level="1"], [aria-level="2"]') &&
+      !heading.closest('[aria-hidden="true"]') && heading.checkVisibility({ visibilityProperty: true }) &&
+      !!heading.textContent.trim();
+    return { label: section.dataset.label.trim(), hasTitle };
+  }));
+  const withContents = require('./outline.cjs');
+  fs.writeFileSync(output, await withContents(pdf, topics));
+  console.log('Exported ' + topics.length + ' topics to ' + output);
 }
 
 async function main() {
   const [source, output, ...options] = process.argv.slice(2);
-  if (!/\.html?$/i.test(source) || !/\.pdf$/i.test(output) ||
+  if ((source !== '-' && !/\.html?$/i.test(source)) || !/\.pdf$/i.test(output) ||
       options.length > 1 || (options.length && options[0] !== '--custom-style')) {
-    throw new Error('Usage: node export.cjs Guide.html Guide.pdf [--custom-style]');
+    throw new Error('Usage: node export.cjs <Guide.html|-> Guide.pdf [--custom-style]');
   }
   const browser = await launch();
   try {
