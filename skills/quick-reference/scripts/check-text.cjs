@@ -2,11 +2,18 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-function checkPage(items, number, issues) {
+function checkPage(items, number, issues, cutSheets) {
   const seen = new Set();
   for (const { str, transform } of items) {
     const text = str.trim();
     if (!text) continue;
+    // Chromium quantizes 8 pt template text to about 7.992 pt. Measure after nested SVG scaling.
+    if (cutSheets) {
+      const points = Math.hypot(transform[2], transform[3]);
+      if (points < 7.99) {
+        issues.push(`Page ${number} — ${JSON.stringify(text)} prints at ${points.toFixed(2)} pt. Enlarge card text to at least 8 pt.`);
+      }
+    }
     const key = JSON.stringify([text, transform]);
     if (seen.has(key)) {
       issues.push(`Page ${number} — duplicate PDF text ${JSON.stringify(text)} at ${transform.slice(4).join(', ')}`);
@@ -15,7 +22,7 @@ function checkPage(items, number, issues) {
   }
 }
 
-async function checkText(bytes) {
+async function checkText(bytes, { cutSheets = false } = {}) {
   const root = path.dirname(require.resolve('pdfjs-dist/package.json', { paths: [process.cwd(), __dirname] }));
   const modulePath = path.join(root, 'legacy/build/pdf.mjs');
   const { getDocument } = await import(pathToFileURL(modulePath));
@@ -35,11 +42,14 @@ async function checkText(bytes) {
       const page = await pdf.getPage(n);
       const { items } = await page.getTextContent();
       if (!items.some(item => item.str.trim())) throw new Error('Page ' + n + ' has no extractable text');
-      checkPage(items, n, issues);
+      checkPage(items, n, issues, cutSheets);
       page.cleanup();
     }
     if (issues.length) {
-      throw new Error(issues.join('\n') + '\nRemove overlapping copies and set stroke="none" on SVG text, including inherited strokes.');
+      if (issues.some(issue => issue.includes('— duplicate PDF text'))) {
+        issues.push('Remove overlapping copies and set stroke="none" on SVG text, including inherited strokes.');
+      }
+      throw new Error(issues.join('\n'));
     }
   } finally {
     await task.destroy();
@@ -49,13 +59,15 @@ async function checkText(bytes) {
 module.exports = checkText;
 
 async function audit(paths) {
+  const cutSheets = paths[0] === '--cards';
+  if (cutSheets) paths.shift();
   if (!paths.length) {
-    console.error('Usage: node check-text.cjs <file.pdf> [...]');
+    console.error('Usage: node check-text.cjs [--cards] <file.pdf> [...]');
     process.exitCode = 1;
   }
   for (const file of paths) {
     try {
-      await checkText(fs.readFileSync(file));
+      await checkText(fs.readFileSync(file), { cutSheets });
       console.log('No identical text runs at the same coordinates in ' + file);
     } catch (error) {
       console.error(file + '\n' + error.message);

@@ -20,6 +20,12 @@ for (const [script, asset] of [['export.cjs', 'guide.html'], ['cards.cjs', 'card
     const good = run(template.replace('</svg>', twin + twin.replace("x='12'", "x='90'") + '</svg>'));
     assert.equal(good.status, 0, good.stderr);
     const before = fs.readFileSync(output);
+    if (script === 'cards.cjs') {
+      const reduced = run(template.replace('</svg>', "<g transform='scale(.3)'>" + twin + '</g></svg>'));
+      assert.equal(reduced.status, 1);
+      assert.match(reduced.stderr, /Page 1 .*"10" prints at .*at least 8 pt/);
+      assert.deepEqual(fs.readFileSync(output), before);
+    }
     const label = script === 'cards.cjs' ? "<g stroke='white'><text x='12' y='27' fill='black'>10</text></g>"
       : twin.replace("stroke='none'", "stroke='white'");
     const bad = run(template.replace('</svg>', label + '</svg>'));

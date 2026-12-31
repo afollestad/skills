@@ -72,7 +72,7 @@ async function withContents(bytes, sections, { cutSheets = false } = {}) {
     preferences.setDuplex(Duplex.Simplex);
   }
   const result = await pdf.save();
-  await checkText(result);
+  await checkText(result, { cutSheets });
   return result;
 }
 
