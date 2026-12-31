@@ -55,10 +55,16 @@ async function withContents(bytes, sections, { cutSheets = false } = {}) {
   const ref = pdf.catalog.get(key('Outlines'));
   const root = ref ? { ref, dict: pdf.context.lookup(ref) } : newBranch(pdf);
   const topics = readHeadings(pdf, root.dict, sections);
+  const offset = sections[0]?.cover ? 1 : 0;
+  if (offset) {
+    pdf.catalog.set(key('PageLabels'), pdf.context.obj({
+      Nums: [0, { P: PDFHexString.fromText('Cover') }, 1, { S: 'D' }]
+    }));
+  }
   sections.forEach(({ label }, i) => {
     const topic = topics[i];
     if (!topic) throw new Error('Missing PDF heading for ' + label);
-    const title = String(i + 1).padStart(2, '0') + '   ' + label;
+    const title = i < offset ? label : String(i + 1 - offset).padStart(2, '0') + '   ' + label;
     topic.dict.set(key('Title'), PDFHexString.fromText(title));
     const page = pdf.getPage(i);
     topic.dict.set(key('Dest'), pdf.context.obj([page.ref, 'XYZ', 0, page.getHeight(), 0]));

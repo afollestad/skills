@@ -3,10 +3,26 @@
   "cards": [
     {
       "title": "Set the light angle",
-      "warning": "Switch off and let the shade cool.",
-      "alt": "Side view of the lamp with its pivot marked above the shade.",
-      "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 142' stroke='#182736' stroke-width='3' fill='#edf5fc' stroke-linejoin='round'><path d='M15 130h82l-8-10H23zM51 120V37h90v9H60v74zM116 51h47l18 36H98z'/><circle cx='140' cy='42' r='8' fill='#165f9e'/><path d='M113 20l20 17' stroke='#165f9e'/><text x='63' y='19' font-family='Helvetica,Arial' font-size='17' stroke='none' fill='#182736'>Pivot</text></svg>",
-      "steps": ["Hold the base steady.", "Tilt the shade at the pivot.", "Check that the arm stays in place."]
+      "warning": "Switch off and let the head cool. Keep fingers clear of the pivot.",
+      "alt": "Side view of the lamp with the pivot at the top of the upright.",
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 254 260\" role=\"img\" aria-label=\"Desk lamp with a pivot at the top of the upright and a dial on the base.\"><g transform=\"translate(-125 0) scale(.89)\"><g fill=\"#edf5fc\" stroke=\"#182736\" stroke-width=\"2.5\" stroke-linejoin=\"round\">\n            <rect x=\"225\" y=\"67\" width=\"12\" height=\"198\"/>\n            <path d=\"M230 60h155q24 0 26 21H230Z\"/>\n            <rect x=\"160\" y=\"260\" width=\"187\" height=\"19\" rx=\"6\"/>\n            <circle cx=\"231\" cy=\"71\" r=\"15\" fill=\"white\"/>\n            <circle cx=\"231\" cy=\"71\" r=\"5\" fill=\"#165f9e\"/>\n            <rect x=\"295\" y=\"249\" width=\"27\" height=\"11\" rx=\"3\" fill=\"#165f9e\"/>\n          </g><path d=\"M246 61L275 35\" stroke=\"#165f9e\" stroke-width=\"2\"/><text x=\"280\" y=\"37\" font-size=\"22\" font-family=\"Helvetica,Arial\" stroke=\"none\" fill=\"#182736\">Pivot</text></g></svg>",
+      "steps": [
+        "Hold the base steady.",
+        "Tilt the free end of the head.",
+        "Release it. Check that it holds its angle."
+      ]
     }
-  ]
+  ],
+  "cover": {
+    "title": "Arc desk lamp",
+    "variant": "Adjustable head",
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 254 260\" role=\"img\" aria-label=\"Desk lamp with a pivot at the top of the upright and a dial on the base.\"><g transform=\"translate(-125 0) scale(.89)\"><g fill=\"#edf5fc\" stroke=\"#182736\" stroke-width=\"2.5\" stroke-linejoin=\"round\">\n            <rect x=\"225\" y=\"67\" width=\"12\" height=\"198\"/>\n            <path d=\"M230 60h155q24 0 26 21H230Z\"/>\n            <rect x=\"160\" y=\"260\" width=\"187\" height=\"19\" rx=\"6\"/>\n            <circle cx=\"231\" cy=\"71\" r=\"15\" fill=\"white\"/>\n            <circle cx=\"231\" cy=\"71\" r=\"5\" fill=\"#165f9e\"/>\n            <rect x=\"295\" y=\"249\" width=\"27\" height=\"11\" rx=\"3\" fill=\"#165f9e\"/>\n          </g></g></svg>",
+    "alt": "Lamp with the pivot at the top of the upright and dial on the base.",
+    "index": [
+      {
+        "card": 1,
+        "label": "Tilt the head"
+      }
+    ]
+  }
 }

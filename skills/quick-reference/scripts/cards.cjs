@@ -6,6 +6,16 @@ const layout = `<!doctype html><html><head><meta charset="utf-8"><style>
 @page { size: 11in 8.5in; margin: 0 }
 * { box-sizing: border-box }
 body { margin: 0; color: #182736; font: 9.5pt/1.24 "Helvetica Neue", Helvetica, Arial, sans-serif }
+section:not(.inset) { padding: 0; grid-template: repeat(2, 4.25in) / repeat(2, 5.5in) }
+section:not(.inset)::before, section:not(.inset)::after {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+}
+section:not(.inset)::before { left: 50%; top: 0; bottom: 0; border-left: .8pt dashed #728294 }
+section:not(.inset)::after { top: 50%; left: 0; right: 0; border-top: .8pt dashed #728294 }
+section:not(.inset) article { padding: .28in; font-size: 10pt; gap: 8pt }
+section:not(.inset) article:not(.cover) h2 { font-size: 18pt; line-height: 1.12 }
+section:not(.inset) .cover li { padding: 5pt 0 }
+small > span:first-child, header > span:first-child { text-transform: none }
 section { position: relative; width: 11in; height: 8.5in; break-inside: avoid; padding: 1.25in .5in;
   display: grid; grid-template: repeat(2, 3in) / repeat(2, 5in) }
 section + section { break-before: page }
@@ -18,7 +28,7 @@ footer b { width: 1in; border: solid #45586a; height: 6pt; border-width: 0 .75pt
 footer b::after { content: ""; width: 100%; border-top: .75pt solid #45586a }
 footer span { display: flex; gap: 8pt; align-items: center }
 article { position: relative; padding: .19in .21in; display: flex; flex-direction: column; gap: 6pt }
-article::after { content: ""; position: absolute; inset: 0; border: .8pt dashed #728294 }
+.inset article::after { content: ""; position: absolute; inset: 0; border: .8pt dashed #728294 }
 article:nth-of-type(even)::after { border-left: none }
 article:nth-of-type(n+3)::after { border-top: none }
 small { color: #165f9e; gap: 10pt; white-space: nowrap }
@@ -30,12 +40,30 @@ img { width: 100%; height: 100%; min-height: 0; object-fit: contain }
 ol { margin: 0; padding-left: 14pt }
 li + li { margin-top: 4pt }
 li::marker { color: #165f9e; font-weight: bold }
+.cover h2 { margin: 0; font-size: 20pt; line-height: 1.2 }
+.cover div { grid-template-columns: 47% 1fr }
+.cover.wide-art div { grid-template-columns: 1fr; grid-template-rows: 1fr auto }
+.cover ul { padding: 0; margin: 0; list-style: none; font-weight: 600 }
+.cover.wide-art ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10pt }
+.cover li { border-top: .6pt solid #cbd6e0; padding: 3pt 0; margin: 0; display: flex; gap: 7pt }
+.cover b { color: #165f9e; font-variant-numeric: tabular-nums }
 </style></head><body></body></html>`;
 
 function validate(deck) {
   const label = value => typeof value === 'string' && value.trim();
   if (!label(deck?.title) || !Array.isArray(deck.cards) || !deck.cards.length) {
     throw new Error('Supply a deck title and at least one card');
+  }
+  if ('inset' in deck && typeof deck.inset !== 'boolean') throw new Error('Expected boolean inset');
+  if ('cover' in deck) {
+    const cover = deck.cover;
+    if (![cover?.title, cover?.variant, cover?.svg, cover?.alt].every(label) ||
+        ('wide' in cover && typeof cover.wide !== 'boolean') ||
+        !Array.isArray(cover.index) || !cover.index.length ||
+        cover.index.some((row, i) => !label(row?.label) || !Number.isInteger(row.card) ||
+          row.card < 1 || row.card > deck.cards.length || (i && row.card <= cover.index[i - 1].card))) {
+      throw new Error('Check cover identity, artwork and ascending card index');
+    }
   }
   deck.cards.forEach((card, index) => {
     if (!label(card?.title) || !label(card.alt) || !label(card.svg) ||
@@ -47,7 +75,7 @@ function validate(deck) {
   });
 }
 
-async function compose({ title, cards, lang = 'en' }) {
+async function compose({ title, cards, cover, inset, lang = 'en' }) {
   document.title = title;
   document.documentElement.lang = lang;
   function add(parent, tag, text) {
@@ -60,36 +88,46 @@ async function compose({ title, cards, lang = 'en' }) {
   const topics = [];
   const problems = [];
   let sheet;
-  for (const [i, card] of cards.entries()) {
+  const items = cover ? [cover, ...cards] : cards;
+  const offset = cover ? 1 : 0;
+  for (const [i, card] of items.entries()) {
+    const front = i === 0 && !!cover;
+    const location = front ? 'cover' : 'card ' + (i + 1 - offset);
     if (i % 4 === 0) {
       sheet = add(document.body, 'section');
-      const last = Math.min(i + 4, cards.length);
-      const range = last === i + 1 ? number(last) : number(i + 1) + ' – ' + number(last);
-      topics.push({ label: 'Cards ' + range, hasTitle: false });
-      const head = add(sheet, 'header');
-      add(head, 'span', title);
-      add(head, 'span', 'Note cards   /   ' + range);
-      const foot = add(sheet, 'footer');
-      add(foot, 'span', 'Print at 100%   /   Single-sided   /   Cut on dashed lines');
-      add(add(foot, 'span', '1 inch'), 'b');
+      const first = Math.max(1, i + 1 - offset);
+      const last = Math.min(i + 4 - offset, cards.length);
+      const range = (front ? 'Cover + ' : '') + (last === first
+        ? 'Card ' + number(last) : 'Cards ' + number(first) + ' – ' + number(last));
+      topics.push({ label: range, hasTitle: false });
+      if (inset) {
+        sheet.className = 'inset';
+        const head = add(sheet, 'header');
+        add(head, 'span', title);
+        add(head, 'span', range);
+        const foot = add(sheet, 'footer');
+        add(foot, 'span', 'Print at 100%   /   Single-sided   /   Cut on dashed lines');
+        add(add(foot, 'span', '1 inch'), 'b');
+      }
     }
     const item = add(sheet, 'article');
     const label = add(item, 'small');
-    add(label, 'span', title);
-    add(label, 'span', number(i + 1) + ' / ' + number(cards.length));
+    if (front) item.className = card.wide ? 'cover wide-art' : 'cover';
+    add(label, 'span', front ? card.variant : title);
+    add(label, 'span', front ? 'Card index' : number(i + 1 - offset) + ' / ' + number(cards.length));
     add(item, 'h2', card.title);
-    if (card.warning) add(item, 'aside', card.warning);
+    if (!front && card.warning) add(item, 'aside', card.warning);
     const body = add(item, 'div');
-    if (card.wide) body.className = 'wide';
+    if (!front && card.wide) body.className = 'wide';
     const svg = new DOMParser().parseFromString(card.svg, 'image/svg+xml').documentElement;
     const box = svg.viewBox?.baseVal;
     if (svg.namespaceURI !== 'http://www.w3.org/2000/svg' || svg.localName !== 'svg' || !(box?.width > 0 && box.height > 0)) {
-      throw new Error('Invalid SVG or viewBox on card ' + (i + 1));
+      throw new Error('Invalid SVG or viewBox on ' + location);
     }
     // Image mode isolates repeated SVG IDs. Nested images must travel with the card.
     for (const image of svg.querySelectorAll('image')) {
       const url = image.href.baseVal;
-      if (!url.startsWith('data:image/')) throw new Error('Embed images on card ' + (i + 1));
+      if (!url.startsWith('data:image/')) throw new Error('Embed images on ' + location);
       const probe = new Image();
       probe.src = url;
       await probe.decode();
@@ -98,8 +136,17 @@ async function compose({ title, cards, lang = 'en' }) {
     image.alt = card.alt;
     image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(card.svg);
     await image.decode();
-    const list = add(body, 'ol');
-    for (const step of card.steps) add(list, 'li', step);
+    if (front) {
+      const list = add(body, 'ul');
+      for (const row of card.index) {
+        const entry = add(list, 'li');
+        add(entry, 'b', number(row.card));
+        add(entry, 'span', row.label);
+      }
+    } else {
+      const list = add(body, 'ol');
+      for (const step of card.steps) add(list, 'li', step);
+    }
   }
   await document.fonts.ready;
   document.querySelectorAll('article').forEach((item, i) => {
@@ -110,7 +157,7 @@ async function compose({ title, cards, lang = 'en' }) {
     const overflow = [item, ...item.querySelectorAll('*')].some(node =>
       node.scrollWidth > node.clientWidth + 1 || node.scrollHeight > node.clientHeight + 1);
     const tooSmall = Math.min(picture.naturalWidth * scale, picture.naturalHeight * scale) < 64;
-    if (overflow || tooSmall) problems.push('Card ' + (i + 1) + ' (' + cards[i].title +
+    if (overflow || tooSmall) problems.push((cover && !i ? 'Cover' : 'Card ' + (i + 1 - offset)) + ' (' + items[i].title +
       '): ' + (overflow ? 'content overflows' : 'illustration too small') + '. Split or simplify.');
   });
   if (problems.length) throw new Error(problems.join('\n'));

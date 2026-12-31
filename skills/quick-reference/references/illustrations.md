@@ -8,6 +8,10 @@ For every task and relevant source figure, record the decision, required view, t
 - **Sequences.** Beside numbered steps show each ambiguous transition, including insertion, alignment, concealed contacts, reverse and reassembly from the reader’s viewpoint. Show starting state, moving part, direction, final landmark and verified result. Show how to recognize each indicator and when it changes or comes out. Keep its location and meaning on loose cards. Use matched views for alternatives or similar states. For multiple separated components, show a labeled layout of the entire separated set in addition to step views.
 - **Care and adjustment.** Mark each group of treatment locations on actual parts in close-up. Label points or keys beside them. Distinguish required, optional and prohibited locations with both words and symbols.
 
+## Cover profiles
+
+Show the entire subject or kit component identified by the title, including both ends, grips, supports and other defining parts. Use a verified full view. A control close-up can look complete inside its own frame. Never extend a crop by guessing. If needed obtain a matching source or ask. Label any agreed representative configuration on both covers. Compare each silhouette with the original, check negative space and clearance on all four sides, and check the rendered title, variant, units and case at both sizes. Reject cropped contours, incomplete assemblies or remnants of callouts.
+
 ## Draw
 
 - Redraw every retained photo and scan, including inherited artwork, as editable SVG paths, shapes and live labels across full pages, cards and HTML. Only use original images on explicit request, with legible accessible detail and matching callouts.

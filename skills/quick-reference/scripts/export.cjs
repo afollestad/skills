@@ -28,6 +28,13 @@ function checkContent() {
       issues.push('Check artwork in ' + art.closest('section').id);
     }
   }
+  for (const cover of sections.filter(s => s.classList.contains('cover'))) {
+    const entries = [...cover.querySelectorAll('.index a')];
+    if (cover !== sections[0] || !cover.querySelector('.art') || !cover.querySelector('.variant')?.textContent.trim() ||
+        !entries.length || entries.some(a => !sections.slice(1).some(s => '#' + s.id === a.getAttribute('href')))) {
+      issues.push('Check cover location, illustration, variant and topic index');
+    }
+  }
   return issues;
 }
 
@@ -109,7 +116,7 @@ async function exportGuide(browser, source, output, customStyle) {
     const hasTitle = heading?.matches('h1, h2:not(.task), [aria-level="1"], [aria-level="2"]') &&
       !heading.closest('[aria-hidden="true"]') && heading.checkVisibility({ visibilityProperty: true }) &&
       !!heading.textContent.trim();
-    return { label: section.dataset.label.trim(), hasTitle };
+    return { label: section.dataset.label.trim(), cover: section.classList.contains('cover'), hasTitle };
   }));
   const withContents = require('./outline.cjs');
   fs.writeFileSync(output, await withContents(pdf, topics));

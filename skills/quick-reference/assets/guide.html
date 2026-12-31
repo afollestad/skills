@@ -40,8 +40,8 @@ a, .label, li::marker { color: var(--accent); font-weight: 700 }
 .label, .running, footer {
   font: 600 .72rem/1.4 SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: .1em;
-  text-transform: uppercase;
 }
+.running > span:first-child { text-transform: uppercase }
 ol { padding-left: 1.65em }
 li { padding-left: .3em }
 li + li { margin-top: .75em }
@@ -96,6 +96,14 @@ dialog::backdrop { background: #182736b3 }
   .pair, .options { grid-template-columns: 1fr; gap: 1em }
   .pair figure { width: min(100%, 360px); margin: auto }
 }
+.cover h1 { margin-bottom: .12em }
+.cover .variant { font-size: 1.25em; color: var(--muted) }
+.cover figure { margin: 2em 0 }
+.cover .art svg { max-height: 20em }
+.index { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr)); column-gap: 2em }
+.index a { display: flex; gap: .9em; padding: .6em 0; border-top: 1px solid var(--rule); color: var(--ink); text-decoration: none }
+.index .page-ref { display: inline; order: -1; color: var(--accent); font-variant-numeric: tabular-nums }
+.index a:hover { text-decoration: underline }
 @page { size: letter; margin: 0 }
 @media print {
   body { font-size: 11.5pt; line-height: 1.37; print-color-adjust: exact }
@@ -109,9 +117,18 @@ dialog::backdrop { background: #182736b3 }
     break-after: page;
   }
   section > * { flex: none }
+  section.compact .pair, section.compact aside, section.compact .options { margin-block: .75em }
+  section.compact .pair + .pair { padding-top: .75em }
+  section.compact li + li { margin-top: .45em }
+  section.compact h3 { margin-top: .55em }
+  section.compact .running { margin-bottom: 14pt }
+  section.compact footer { padding-top: 10pt }
   section:last-child { break-after: auto }
   section + section { border: none }
-  h1 { font-size: 50pt }
+  h1, h2.intro { font-size: 50pt }
+  .cover .art svg { height: 255pt }
+  .cover figure { margin: auto 0 }
+  .cover .index { margin: 12pt 0; grid-template-columns: 1fr 1fr }
   h2 { font-size: 36pt }
   .task, h3 { font-size: 18pt }
   .running, footer, .label { font-size: 8.5pt }
@@ -135,9 +152,23 @@ dialog::backdrop { background: #182736b3 }
   </nav>
 </div>
 <main>
+  <section class="cover" id="cover" data-label="Index">
+    <p class="label">Desk lighting</p>
+    <h1>Arc desk lamp</h1>
+    <p class="variant">Adjustable head</p>
+    <figure><button class="art"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 254 260" role="img" aria-label="Desk lamp with a pivot at the top of the upright and a dial on the base."><g transform="translate(-125 0) scale(.89)"><g fill="#edf5fc" stroke="#182736" stroke-width="2.5" stroke-linejoin="round">
+            <rect x="225" y="67" width="12" height="198"/>
+            <path d="M230 60h155q24 0 26 21H230Z"/>
+            <rect x="160" y="260" width="187" height="19" rx="6"/>
+            <circle cx="231" cy="71" r="15" fill="white"/>
+            <circle cx="231" cy="71" r="5" fill="#165f9e"/>
+            <rect x="295" y="249" width="27" height="11" rx="3" fill="#165f9e"/>
+          </g></g></svg></button></figure>
+    <div class="index"><a href="#parts">Parts</a><a href="#tilt">Adjust the angle</a></div>
+  </section>
   <section id="parts" data-label="Parts">
     <p class="label">Identification</p>
-    <h1>Arc desk lamp</h1>
+    <h2 class="intro">Arc desk lamp</h2>
     <p>The head tilts at the hinge. The dial on the base controls brightness.</p>
     <figure>
       <button class="art">
@@ -160,7 +191,7 @@ dialog::backdrop { background: #182736b3 }
       </button>
       <figcaption>Side view</figcaption>
     </figure>
-    <h2 class="task">Before use</h2>
+    <h3>Before use</h3>
     <p>Set the base on a flat surface. <a href="#tilt">Adjust the angle</a> before turning on the lamp.</p>
   </section>
   <section id="tilt" data-label="Adjust the angle">
@@ -216,21 +247,23 @@ function runningLine(tag, left, right) {
   line.setAttribute('aria-hidden', 'true');
   return line;
 }
+const offset = pages[0]?.classList.contains('cover') ? 1 : 0;
 pages.forEach((page, i) => {
   page.tabIndex = -1;
-  const label = number(i + 1) + '  ' + page.dataset.label;
+  const label = (i < offset ? '' : number(i + 1 - offset) + '  ') + page.dataset.label;
   topic.add(new Option(label, page.id));
   const header = runningLine('div', 'Quick reference', label);
   header.className = 'running';
   page.prepend(header);
-  page.append(runningLine('footer', document.title, number(i + 1) + ' / ' + number(pages.length)));
+  page.append(runningLine('footer', document.title, i < offset ? 'Cover' : number(i + 1 - offset) + ' / ' + number(pages.length - offset)));
 });
 for (const link of document.querySelectorAll('main a[href^="#"]')) {
   const i = pages.findIndex(page => page.id === link.hash.slice(1));
   if (i < 0) continue;
   const ref = document.createElement('span');
   ref.className = 'page-ref';
-  ref.textContent = ' (p. ' + (i + 1) + ')';
+  const target = i < offset ? 'Cover' : number(i + 1 - offset);
+  ref.textContent = link.closest('.index') ? target : i < offset ? ' (Cover)' : ' (p. ' + (i + 1 - offset) + ')';
   link.append(ref);
 }
 
