@@ -2,7 +2,9 @@ const fs = require('node:fs');
 const { chromium } = require(require.resolve('playwright', { paths: [process.cwd(), __dirname] }));
 const withContents = require('./outline.cjs');
 
-const layout = `<!doctype html><html><head><meta charset="utf-8"><style>
+const layout = `<!doctype html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'">
+<style>
 @page { size: 11in 8.5in; margin: 0 }
 * { box-sizing: border-box }
 body { margin: 0; color: #182736; font: 9.5pt/1.24 "Helvetica Neue", Helvetica, Arial, sans-serif }
@@ -127,7 +129,7 @@ async function compose({ title, cards, cover, inset, lang = 'en' }) {
     // Image mode isolates repeated SVG IDs. Nested images must travel with the card.
     for (const image of svg.querySelectorAll('image')) {
       const url = image.href.baseVal;
-      if (!url.startsWith('data:image/')) throw new Error('Embed images on ' + location);
+      if (!/^data:image\/(png|jpeg|webp|gif);base64,/i.test(url)) throw new Error('Embed a raster image on ' + location);
       const probe = new Image();
       probe.src = url;
       await probe.decode();

@@ -1,6 +1,6 @@
 ## Full guide layout
 
-Start each full guide from [the shared template](../assets/guide.html). For full PDF without HTML, fill the template in memory and pipe the markup to the exporter. Keep intermediate work outside the delivery folder. Preserve the template’s stylesheet, toolbar, zoom dialog, navigation, running headers and folios intact. Replace the title, language, sample sections and artwork. Localize interface strings as needed. Do not copy a previous guide’s styles, add stylesheets or use inline CSS outside SVG artwork. Keep the installed template untouched.
+Start each full guide from [the shared template](../assets/guide.html). For full PDF without HTML, fill the template in memory and pipe the markup to the exporter. Keep intermediate work outside the delivery folder. Preserve the template’s stylesheet, toolbar, zoom dialog, navigation, running headers and folios intact. Replace the title, language, sample sections and artwork. Keep the current toolbar with its navigation label and `data-cover`, `data-page` and `data-zoom` labels. Localize them and other interface text without editing the script. Do not copy a previous guide’s styles, add stylesheets or use inline CSS outside SVG artwork. Keep the installed template untouched.
 
 - Begin each topic with `p.label` for context, then its title. Use `h3` under procedure titles, or `h2.task` directly under a coverless `h1`. Start each warning `aside` with a `strong` label, directly or inside its first paragraph. Use `ol` for steps. Place each wide overview in a direct `figure`, each illustrated step in a `div.pair` with the figure first and the text second. Keep figures in reading order on mobile.
 - Use `div.options` for two alternatives, one child block per option. Use `dl.facts` for short comparisons with one `div` containing a `dt` and `dd` per value. Use a table with scoped headers for relationships across rows and columns. Split wide tables into smaller groups. Keep units and qualifications adjacent.
@@ -10,6 +10,12 @@ Start each full guide from [the shared template](../assets/guide.html). For full
 - Give each print page one coherent task group. Keep the header, identity, folio and margins consistent. Place drawings beside their steps, about one third of the row, or full width for maps. Stack each drawing with its own text on narrow screens. Split long topics at safe boundaries with explicit continuation headings and required context.
 - Each direct `main > section` needs a unique lowercase slug (start with a letter, then use letters, digits and hyphens) as `id` and a short unique `data-label` for navigation and the PDF sidebar. Use descriptive topic names and omit page-number prefixes. Use one `h1`, then `h2` for later pages and subordinate headings in order. Keep `title` short for running headers. Link pages with `<a href="#slug">` and descriptive text.
 - Follow the sample `figure` pattern. Use a `button.art` containing one self-contained SVG with a viewBox, intrinsic styling, unique IDs and a nonempty `aria-label` on the root `svg`. Only for explicitly requested original imagery, a data-URI image with alt text is also allowed. Embed every dependency. Keep controls outside the drawing. Keep the continuous scroll, topic selector, previous/next, print and keyboard-accessible zoom working.
+
+## Offline security
+
+Keep the template’s early Content Security Policy and single script intact, including whitespace within the script. Use only local fragment links, inline vector artwork and permitted static base64 PNG, JPEG, WebP or GIF images. For older designs transfer reviewed content into the current template and preserve approved custom CSS. Never authorize inherited scripts by changing the policy.
+
+For newly authored or revised HTML, before preview or delivery run `node "$SKILL_DIR/scripts/export.cjs" Guide.html --check-html` on the exact staged HTML, using the [PDF tooling](pdf.md) setup. The full PDF exporter runs the same checks. An approved `--custom-style` exception changes style checks only. Resolve failures in the source and recheck every edit. Never preview untrusted inputs to validate them.
 
 ## Illustrated index
 

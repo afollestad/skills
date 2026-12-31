@@ -1,11 +1,48 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { pathToFileURL } = require('node:url');
 
 function launch() {
   const modulePath = require.resolve('playwright', { paths: [process.cwd(), __dirname] });
   const { chromium } = require(modulePath);
   return chromium.launch({ headless: true });
+}
+
+// Parse in an inert document before rendering the same bytes, even for custom designs.
+function checkPolicy({ html, template }) {
+  const parse = source => new DOMParser().parseFromString(source, 'text/html');
+  const sample = parse(template);
+  const doc = parse(html);
+  const policies = doc.querySelectorAll('meta[http-equiv]');
+  const expected = sample.querySelector('meta[http-equiv]');
+  if (policies.length !== 1 || !expected.isEqualNode(policies[0]) ||
+      doc.head.children[1] !== policies[0] || !doc.head.firstElementChild.matches('meta[charset="utf-8" i]')) {
+    throw new Error('Restore the original charset and Content Security Policy at the start of the head');
+  }
+  const tools = doc.querySelector('#tools');
+  if (!tools?.querySelector('nav')?.getAttribute('aria-label')?.trim() ||
+      ['cover', 'page', 'zoom'].some(key => !tools.dataset[key]?.trim())) {
+    throw new Error('Restore the toolbar labels from assets/guide.html');
+  }
+  const scripts = doc.querySelectorAll('script');
+  if (scripts.length !== 1 || !sample.querySelector('script').isEqualNode(scripts[0])) {
+    throw new Error('Use only the original guide script');
+  }
+  const active = 'base, link, iframe, frame, object, embed, form, foreignObject, animate, animateMotion, animateTransform, set';
+  if (doc.querySelector(active)) {
+    throw new Error('Remove active or external content from the guide');
+  }
+  for (const element of doc.querySelectorAll('*')) {
+    for (const attr of element.attributes) {
+      const name = attr.localName.toLowerCase();
+      if (name.startsWith('on') || ['srcset', 'ping', 'srcdoc'].includes(name)) {
+        throw new Error('Remove active attribute ' + name);
+      }
+      if (name !== 'href' && name !== 'src') continue;
+      if (name === 'href' && attr.value.startsWith('#')) continue;
+      if (element.matches('img, image') && /^data:image\/(png|jpeg|webp|gif);base64,/i.test(attr.value)) continue;
+      throw new Error('Use only fragment links and embedded raster images');
+    }
+  }
 }
 
 function checkContent() {
@@ -90,15 +127,23 @@ function checkPrint() {
 }
 
 async function exportGuide(browser, source, output, customStyle) {
-  const page = await browser.newPage({ offline: true });
+  const template = fs.readFileSync(path.join(__dirname, '../assets/guide.html'), 'utf8');
+  const html = fs.readFileSync(source === '-' ? 0 : source, 'utf8');
+  const page = await browser.newPage({ offline: true, serviceWorkers: 'block' });
   const issues = [];
   page.on('pageerror', error => issues.push(error.message));
-  if (source === '-') await page.setContent(fs.readFileSync(0, 'utf8'));
-  else await page.goto(pathToFileURL(source).href);
+  page.on('console', message => {
+    if (message.type() === 'error') issues.push('Browser error during guide validation: ' + message.text());
+  });
+  await page.route('**/*', route => {
+    issues.push('Remove external resource from guide');
+    return route.abort();
+  });
+  await page.evaluate(checkPolicy, { html, template });
+  await page.setContent(html);
   await page.evaluate(() => document.fonts.ready.then(() => true));
   issues.push(...await page.evaluate(checkContent));
   if (!customStyle) {
-    const template = fs.readFileSync(path.join(__dirname, '../assets/guide.html'), 'utf8');
     issues.push(...await page.evaluate(checkStyle, template));
   }
   for (const width of [320, 390, 768, 1280]) {
@@ -110,13 +155,18 @@ async function exportGuide(browser, source, output, customStyle) {
   await page.emulateMedia({ media: 'print' });
   issues.push(...await page.evaluate(checkPrint));
   if (issues.length) throw new Error([...new Set(issues)].join('\n'));
+  if (output === '--check-html') {
+    console.log('Checked guide HTML');
+    return;
+  }
   const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
   const topics = await page.locator('main > section').evaluateAll(sections => sections.map(section => {
     const heading = section.querySelector('h1, h2, h3, h4, h5, h6, [role="heading"]');
     const hasTitle = heading?.matches('h1, h2:not(.task), [aria-level="1"], [aria-level="2"]') &&
       !heading.closest('[aria-hidden="true"]') && heading.checkVisibility({ visibilityProperty: true }) &&
       !!heading.textContent.trim();
-    return { label: section.dataset.label.trim(), cover: section.classList.contains('cover'), hasTitle };
+    const coverLabel = section.classList.contains('cover') ? document.querySelector('#tools').dataset.cover : null;
+    return { label: section.dataset.label.trim(), coverLabel, hasTitle };
   }));
   const withContents = require('./outline.cjs');
   fs.writeFileSync(output, await withContents(pdf, topics));
@@ -125,9 +175,9 @@ async function exportGuide(browser, source, output, customStyle) {
 
 async function main() {
   const [source, output, ...options] = process.argv.slice(2);
-  if ((source !== '-' && !/\.html?$/i.test(source)) || !/\.pdf$/i.test(output) ||
+  if ((source !== '-' && !/\.html?$/i.test(source)) || (output !== '--check-html' && !/\.pdf$/i.test(output)) ||
       options.length > 1 || (options.length && options[0] !== '--custom-style')) {
-    throw new Error('Usage: node export.cjs <Guide.html|-> Guide.pdf [--custom-style]');
+    throw new Error('Usage: node export.cjs <Guide.html|-> <Guide.pdf|--check-html> [--custom-style]');
   }
   const browser = await launch();
   try {

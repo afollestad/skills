@@ -41,9 +41,11 @@ test('cover adds a sheet without changing the last card number', async t => {
 });
 
 test('the guide index leaves the first topic numbered 01', async t => {
-  const pdf = await render(t, 'export.cjs', asset('guide.html'));
+  const guide = asset('guide.html').replace('data-cover="Cover"', 'data-cover="Portada"');
+  const pdf = await render(t, 'export.cjs', guide);
   assert.deepEqual(titles(pdf), ['Index', '01   Parts', '02   Adjust the angle']);
-  assert.ok(pdf.catalog.has(PDFName.of('PageLabels')));
+  const labels = pdf.catalog.lookup(PDFName.of('PageLabels')).lookup(PDFName.of('Nums'));
+  assert.equal(labels.lookup(1).lookup(PDFName.of('P')).decodeText(), 'Portada');
 });
 
 test('cover cannot reference an absent procedure', () => {

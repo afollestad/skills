@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-ikOzU8krQjxsGNVjB5XjljKb0grXNawIe0f1Z3O6Hl0='">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arc desk lamp</title>
 <style>
@@ -143,7 +144,7 @@ dialog::backdrop { background: #182736b3 }
 </style>
 </head>
 <body>
-<div id="tools">
+<div id="tools" data-cover="Cover" data-page="p." data-zoom="Enlarge illustration.">
   <nav aria-label="Quick reference">
     <button id="previous" aria-label="Previous topic">←</button>
     <select id="topic" aria-label="Jump to topic"></select>
@@ -237,6 +238,8 @@ const find = selector => document.querySelector(selector);
 const pages = Array.from(document.querySelectorAll('main > section'));
 const number = n => String(n).padStart(2, '0');
 const topic = find('#topic');
+const tools = find('#tools');
+const { cover, page: pageLabel, zoom: zoomLabel } = tools.dataset;
 function runningLine(tag, left, right) {
   const line = document.createElement(tag);
   for (const text of [left, right]) {
@@ -252,22 +255,21 @@ pages.forEach((page, i) => {
   page.tabIndex = -1;
   const label = (i < offset ? '' : number(i + 1 - offset) + '  ') + page.dataset.label;
   topic.add(new Option(label, page.id));
-  const header = runningLine('div', 'Quick reference', label);
+  const header = runningLine('div', find('#tools nav').getAttribute('aria-label'), label);
   header.className = 'running';
   page.prepend(header);
-  page.append(runningLine('footer', document.title, i < offset ? 'Cover' : number(i + 1 - offset) + ' / ' + number(pages.length - offset)));
+  page.append(runningLine('footer', document.title, i < offset ? cover : number(i + 1 - offset) + ' / ' + number(pages.length - offset)));
 });
 for (const link of document.querySelectorAll('main a[href^="#"]')) {
   const i = pages.findIndex(page => page.id === link.hash.slice(1));
   if (i < 0) continue;
   const ref = document.createElement('span');
   ref.className = 'page-ref';
-  const target = i < offset ? 'Cover' : number(i + 1 - offset);
-  ref.textContent = link.closest('.index') ? target : i < offset ? ' (Cover)' : ' (p. ' + (i + 1 - offset) + ')';
+  const target = i < offset ? cover : number(i + 1 - offset);
+  ref.textContent = link.closest('.index') ? target : i < offset ? ' (' + cover + ')' : ' (' + pageLabel + ' ' + (i + 1 - offset) + ')';
   link.append(ref);
 }
 
-const tools = find('#tools');
 function track() {
   const edge = tools.offsetHeight + 2;
   const last = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
@@ -311,7 +313,7 @@ find('#close').onclick = () => dialog.close();
 for (const button of document.querySelectorAll('button.art')) {
   const art = button.firstElementChild;
   const label = art.getAttribute('aria-label') || art.alt;
-  button.setAttribute('aria-label', 'Enlarge illustration. ' + label);
+  button.setAttribute('aria-label', zoomLabel + ' ' + label);
   button.onclick = () => {
     image.alt = label;
     image.src = art instanceof HTMLImageElement ? art.src :
