@@ -9,6 +9,8 @@ description: Rewrite, illustrate or audit manuals, quick references, field guide
 
 ## Choose the work
 
+For new or revised guides, decks and requested report files, use the destination the user specified or clearly established for that output. If any destination is unclear, ask in one question where to save the affected files. Resolve it before delivery. Never infer a destination from the source folder alone or overwrite a source manual. In-place audits without saved output need no destination.
+
 - **Create or regenerate.** Default to three product-named files — `Guide.pdf`, `Guide - Note Cards.pdf` and `Guide.html`. Full PDF and continuous offline HTML share one source. Lead each guide and deck with an unnumbered illustrated cover identifying the subject and variant, with a compact topic index. Preserve procedure numbers. Write separate shorter cards from the same verified inventory. Honor explicit choices including cards alone. Leave unrequested files untouched. “PDF only” includes both PDFs unless further limited.
 - **Revise.** Change only requested editions. Preserve established styling unless redesign is requested. Leave other files untouched.
 - **Audit.** Check requested editions in place against originals and applicable corrections. Report missing formats or mismatched versions. Keep renders private. Skip authoring, repair and export unless requested. Apply all relevant content, format, rendering and review checks within the requested scope. Do not change audited files.
