@@ -2,6 +2,7 @@ const { Duplex, PDFDocument, PDFHexString, PDFName, PDFNumber, PrintScaling } = 
   require.resolve('pdf-lib', { paths: [process.cwd(), __dirname] })
 );
 
+const checkText = require('./check-text.cjs');
 const key = PDFName.of;
 
 function newBranch(pdf) {
@@ -70,7 +71,9 @@ async function withContents(bytes, sections, { cutSheets = false } = {}) {
     preferences.setPrintScaling(PrintScaling.None);
     preferences.setDuplex(Duplex.Simplex);
   }
-  return pdf.save();
+  const result = await pdf.save();
+  await checkText(result);
+  return result;
 }
 
 module.exports = withContents;
