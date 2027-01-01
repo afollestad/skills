@@ -1,5 +1,5 @@
 ---
-name: rewrite-manual
+name: redraw-instruction-manual
 description: Rewrite, illustrate or audit manuals, quick references, field guides, cheat sheets, flash cards and note cards from manuals, screenshots, photos or technical documentation. Use to condense, redesign or beautify instruction manuals and for clear, complete instructions, labeled diagrams, printable PDFs, cut-apart cards, offline HTML and source-based accuracy or completeness checks.
 ---
 
